@@ -1,21 +1,9 @@
-// lib/main.dart
-//
-// Guess The Block v3 — two-player Minecraft block guessing game.
-//
-// IMPORTANT: No backend. A game code deterministically rebuilds the same board
-// (same grid size, same block layout) on both devices. Secret picks,
-// elimination marks and turns are entirely local. Players still talk to each
-// other out-of-band to ask questions.
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ============================================================================
-// THEME
-// ============================================================================
 
 const Color kAccent = Color(0xFF00FF00);
 const Color kAccentSoft = Color(0x1A00FF00);
@@ -36,9 +24,6 @@ const LinearGradient kAppGradient = LinearGradient(
 
 const String kFontFamily = 'Minecraft';
 
-// ============================================================================
-// BLOCK ASSETS
-// ============================================================================
 
 const List<String> kBlockAssets = <String>[
   'images/DropperNew.webp',
@@ -198,13 +183,6 @@ const List<String> kBlockAssets = <String>[
   'images/GrassPathNew.webp',
 ];
 
-// ============================================================================
-// CANONICAL BLOCK NAMES
-// ============================================================================
-// Every unique image path must have an entry here. Names are the standard
-// Minecraft block names, with filename artifacts (New, JE1, BE1, copy,
-// version numbers) stripped. Both sides of the "copy" duplicates are mapped
-// to the same block name on purpose.
 
 const Map<String, String> kBlockNames = <String, String>{
   'images/DropperNew.webp': 'Dropper',
@@ -364,8 +342,6 @@ const Map<String, String> kBlockNames = <String, String>{
   'images/GrassPathNew.webp': 'Dirt Path',
 };
 
-/// Look up a canonical name for [path], with a safe fallback for any path that
-/// is not in [kBlockNames].
 String blockName(String path) {
   final known = kBlockNames[path];
   if (known != null) return known;
@@ -379,9 +355,6 @@ String blockName(String path) {
   return name;
 }
 
-// ============================================================================
-// DETERMINISTIC RNG
-// ============================================================================
 
 class _DeterministicRng {
   int _state;
@@ -405,9 +378,6 @@ class _DeterministicRng {
   }
 }
 
-// ============================================================================
-// BOARD & CODES
-// ============================================================================
 
 class GameBoard {
   static const int minGridSize = 2;
@@ -425,9 +395,6 @@ class GameBoard {
 
   int get cellCount => gridSize * gridSize;
 
-  /// Sizes 2-9 → 7-digit codes (2xxxxxx..9xxxxxx). Size 10 → 8-digit codes
-  /// (10000000..10999999). This makes the grid size part of the code and
-  /// unambiguous.
   static int? gridSizeFromCode(int code) {
     if (code <= 0) return null;
     final prefix = code ~/ 1000000;
@@ -437,15 +404,12 @@ class GameBoard {
 
   static bool isValidCode(int code) => gridSizeFromCode(code) != null;
 
-  /// Generates a code for [gridSize]. Sizes 2-9 produce 7-digit codes,
-  /// size 10 produces an 8-digit code beginning with `1`.
   static int generateCode(int gridSize) {
     assert(gridSize >= minGridSize && gridSize <= maxGridSize);
     final seed = Random().nextInt(1000000);
     return gridSize * 1000000 + seed;
   }
 
-  /// Validates and parses a user-entered code string.
   static int? tryParseCode(String text) {
     final t = text.trim();
     if (t.length != 7 && t.length != 8) return null;
@@ -458,8 +422,6 @@ class GameBoard {
     return isValidCode(parsed) ? parsed : null;
   }
 
-  /// Builds the deterministic board for [code], or returns `null` when the
-  /// code is invalid or the pool of unique images is too small.
   static GameBoard? fromCode(int code) {
     final size = gridSizeFromCode(code);
     if (size == null) return null;
@@ -489,12 +451,8 @@ class GameBoard {
   }
 }
 
-// ============================================================================
-// SETTINGS
-// ============================================================================
 
 class AppSettings {
-  /// `null` means "ask each time" when starting a new game.
   final int? defaultGridSize;
   final bool showBlockNames;
   final bool soundEnabled;
@@ -572,9 +530,6 @@ class AppSettings {
 final ValueNotifier<AppSettings> settingsNotifier =
     ValueNotifier<AppSettings>(const AppSettings());
 
-// ============================================================================
-// ENTRY POINT
-// ============================================================================
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -645,9 +600,6 @@ class GuessTheBlockApp extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// SHARED HELPERS
-// ============================================================================
 
 Future<void> playClick() async {
   if (!settingsNotifier.value.soundEnabled) return;
@@ -929,9 +881,6 @@ class _MenuButton extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// HOME
-// ============================================================================
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -1067,9 +1016,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// SETTINGS
-// ============================================================================
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -1288,9 +1234,6 @@ class _SizeChip extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// NEW GAME SETUP (one-game chooser — does NOT save the preference)
-// ============================================================================
 
 class NewGameSetupScreen extends StatefulWidget {
   const NewGameSetupScreen({super.key});
@@ -1305,7 +1248,6 @@ class _NewGameSetupScreenState extends State<NewGameSetupScreen> {
   @override
   void initState() {
     super.initState();
-    // Default the one-game chooser to the middle of the range.
     _selectedSize = 5;
   }
 
@@ -1462,9 +1404,6 @@ class _SizeOptionCard extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// JOIN GAME
-// ============================================================================
 
 class JoinGameScreen extends StatefulWidget {
   const JoinGameScreen({super.key});
@@ -1625,9 +1564,6 @@ class _JoinGameScreenState extends State<JoinGameScreen> {
   }
 }
 
-// ============================================================================
-// GAME
-// ============================================================================
 
 enum GamePhase { loading, error, selectingSecret, playing }
 
@@ -2228,9 +2164,6 @@ class _GameScreenState extends State<GameScreen> {
   }
 }
 
-// ============================================================================
-// TILE
-// ============================================================================
 
 class _BlockTile extends StatefulWidget {
   final String imagePath;
