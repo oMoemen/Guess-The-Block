@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -18,14 +19,24 @@ dev_dependencies:
   flutter_launcher_icons: "^0.13.1"
 
 flutter_launcher_icons:
+  windows:
+    generate: true
+    image_path: "images/guesstheblockicon.png"
+    icon_size: 144 # Optional: Must be between 48 and 256
   android: "launcher_icon"
   ios: true
-  image_path: "images/Guess The Build (3).png" 
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "images/Guess The Build (3).png"
+  image_path: "images/guesstheblockicon.png" 
+  # adaptive_icon_background: "#FFFFFF" 
+  # adaptive_icon_foreground: "images/guesstheblockicon.png"
+  adaptive_icon_foreground_inset: 16
 
 flutter:
   uses-material-design: true
 
   assets:
       - images/
+      
+  fonts:
+    - family: Minecraft
+      fonts:
+        - asset: fonts/Minecraft.ttf

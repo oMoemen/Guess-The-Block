@@ -1,4 +1,4 @@
-package com.example.guesstheblock
+package com.example.guess_the_block
 
 import io.flutter.embedding.android.FlutterActivity
 
