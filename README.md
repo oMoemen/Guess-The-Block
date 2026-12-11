@@ -1,3 +1,3 @@
-# guesstheblock
+# Guess The Block  
 
-A new Flutter project.
+This is a rewrite of an old project I made a couple years a go using Flutter. 
